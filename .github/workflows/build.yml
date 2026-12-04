@@ -18,23 +18,41 @@ jobs:
       - shell: powershell
         run: |
           $stub = @'
+          public class EnhancerConfig
+          {
+              public static EnhancerConfig Instance { get; set; } = new EnhancerConfig();
+              public static EnhancerConfig Default { get; set; } = new EnhancerConfig();
+              public bool EnableUpdateNotifications { get; set; }
+              public bool AutoApplyAfterUpdates { get; set; }
+              public bool DisableUpdates { get; set; }
+              public string WandPath { get; set; } = "";
+              public static EnhancerConfig Load() => new EnhancerConfig();
+              public void Save() { }
+          }
+
+          namespace WandEnhancer
+          {
+              public class EnhancerConfig : global::EnhancerConfig
+              {
+                  public new static EnhancerConfig Instance { get; set; } = new EnhancerConfig();
+                  public new static EnhancerConfig Default { get; set; } = new EnhancerConfig();
+                  public new static EnhancerConfig Load() => new EnhancerConfig();
+              }
+          }
+
           namespace WandEnhancer.Core
           {
-              public class EnhancerConfig
+              public class EnhancerConfig : global::EnhancerConfig
               {
-                  public bool EnableUpdateNotifications { get; set; }
-                  public bool AutoApplyAfterUpdates { get; set; }
-                  public bool DisableUpdates { get; set; }
-                  public string WandPath { get; set; }
-                  public static EnhancerConfig Load() => new EnhancerConfig();
-                  public void Save() { }
+                  public new static EnhancerConfig Instance { get; set; } = new EnhancerConfig();
+                  public new static EnhancerConfig Default { get; set; } = new EnhancerConfig();
+                  public new static EnhancerConfig Load() => new EnhancerConfig();
               }
           }
           '@
           $target = "WandEnhancer/Core/EnhancerConfig.cs"
-          if (-not (Test-Path $target)) {
-              Set-Content -Path $target -Value $stub -Encoding UTF8
-          }
+          New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+          Set-Content -Path $target -Value $stub -Encoding UTF8
       - run: msbuild Wand-Enhancer.sln /p:Configuration=Release
       - uses: actions/upload-artifact@v4
         with:
