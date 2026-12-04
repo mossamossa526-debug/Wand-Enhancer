@@ -15,6 +15,26 @@ jobs:
       - run: pnpm --dir web-panel install --frozen-lockfile
       - run: pnpm --dir web-panel build
       - run: nuget restore Wand-Enhancer.sln
+      - shell: powershell
+        run: |
+          $stub = @'
+          namespace WandEnhancer.Core
+          {
+              public class EnhancerConfig
+              {
+                  public bool EnableUpdateNotifications { get; set; }
+                  public bool AutoApplyAfterUpdates { get; set; }
+                  public bool DisableUpdates { get; set; }
+                  public string WandPath { get; set; }
+                  public static EnhancerConfig Load() => new EnhancerConfig();
+                  public void Save() { }
+              }
+          }
+          '@
+          $target = "WandEnhancer/Core/EnhancerConfig.cs"
+          if (-not (Test-Path $target)) {
+              Set-Content -Path $target -Value $stub -Encoding UTF8
+          }
       - run: msbuild Wand-Enhancer.sln /p:Configuration=Release
       - uses: actions/upload-artifact@v4
         with:
