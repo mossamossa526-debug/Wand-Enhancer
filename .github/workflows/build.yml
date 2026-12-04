@@ -9,8 +9,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: microsoft/setup-msbuild@v2
       - run: npm install -g pnpm
-      - run: cmd /c build.cmd
+      - run: pnpm --dir web-panel install --frozen-lockfile
+      - run: pnpm --dir web-panel build
+      - run: msbuild Wand-Enhancer.sln /p:Configuration=Release /restore
       - uses: actions/upload-artifact@v4
         with:
           name: WandEnhancer
